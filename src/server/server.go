@@ -6,15 +6,10 @@ import (
 	"os"
 
 	client "net-cat/src/client"
-	helper "net-cat/src/helper"
+	types "net-cat/src/type"
 )
 
-
-// I think u are really cute :>
-func Server() {
-	port := helper.Parsing()
-	url := "localhost" + port
-	fmt.Println("Listen tp", url)
+func Server(port string, rooms map[string]*types.ChatRoom) {
 	ls, err := net.Listen("tcp", port)
 	if err != nil {
 		fmt.Println("Error", err.Error())
@@ -27,7 +22,6 @@ func Server() {
 			fmt.Println("Error", err.Error())
 			os.Exit(1)
 		}
-
-		go client.HandleClient(conn)
+		go client.HandleClient(conn, rooms)
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"net"
 	"strings"
-
 	"unicode"
 
 	types "net-cat/src/type"
@@ -12,7 +11,6 @@ import (
 
 // HandleClient manages a single client connection.
 func HandleClient(room *types.ChatRoom, conn net.Conn) string {
-	// Ask for client name
 	name := RequestClientName(conn, room)
 	StoreClient(room, name, conn)
 
@@ -81,9 +79,11 @@ func isValidName(name string) bool {
 
 func isRepeatedName(room *types.ChatRoom, name string) bool {
 	room.Mu.RLock()
+
 	defer room.Mu.RUnlock()
+
 	for existing := range room.Clients {
-		if strings.EqualFold(existing, name) {
+		if existing == name {
 			return true
 		}
 	}

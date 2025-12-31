@@ -8,21 +8,24 @@ import (
 	types "net-cat/src/type"
 )
 
-func HandleClient(conn net.Conn) {
+func HandleClient(conn net.Conn, rooms map[string]*types.ChatRoom) {
 	defer conn.Close()
+
+	room := CreateRoomChat(conn, rooms)
 
 	conn.Write([]byte(types.WELCOME_MSG))
 
-	room := CreateRoomChat(conn)
+
 	if room == nil {
-		return // room full
+		return
 	}
 
 	name := controller.HandleClient(room, conn)
+
+	
 	helper.JoinBroadcast(name, conn, room)
 
 	for {
 		helper.MsgBroadcast(name, conn, room)
 	}
-
 }

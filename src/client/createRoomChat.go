@@ -9,15 +9,10 @@ import (
 	types "net-cat/src/type"
 )
 
-var (
-	rooms = make(map[string]*types.ChatRoom) // key = port string
-	mu    sync.Mutex                         // protects rooms map
-)
+var mu sync.Mutex
 
-// CreateRoomChat returns existing chatroom for a port, or creates new one.
-// If full, it notifies client and closes connection.
-func CreateRoomChat(conn net.Conn) *types.ChatRoom {
-	addr := conn.LocalAddr().String() // e.g. "127.0.0.1:8989"
+func CreateRoomChat(conn net.Conn, rooms map[string]*types.ChatRoom) *types.ChatRoom {
+	addr := conn.LocalAddr().String()
 	parts := strings.Split(addr, ":")
 	port := parts[len(parts)-1]
 

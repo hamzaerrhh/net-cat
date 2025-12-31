@@ -26,27 +26,24 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 		msg.Time.Format("2006-01-02 15:04:05"),
 		msg.Content)
 
-	// Save to history
-	room.History = append(room.History, msg)
-
-	// Send to all clients in the room
 	for _, c := range room.Clients {
-		// Send the broadcasted message
 		c.Write([]byte(formatted))
-
 	}
 
-	// Send a personal welcome to the new user
 	conn.Write([]byte(fmt.Sprintf("[%s][System]: Welcome, %s!\n",
 		time.Now().Format("2006-01-02 15:04:05"), name)))
 
+	// write the history
+	for _, messag := range room.History {
+		conn.Write([]byte(fmt.Sprintf("[%s][System]: Welcome, %s!\n",
+			time.Now().Format("2006-01-02 15:04:05"), messag)))
+	}
 }
 
 // MsgBroadcast reads a message from one client and broadcasts it to all others.
 func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 	reader := bufio.NewReader(conn)
 
-	// Prompt for sender
 	conn.Write([]byte(fmt.Sprintf("[%s][%s]: ",
 		time.Now().Format("2006-01-02 15:04:05"), name)))
 
@@ -107,3 +104,8 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 
 	fmt.Print(formatted)
 }
+
+//todo signql sigint /exit
+// welocom message promet (existing user)
+//[2025-12-30 16:19:20][_dfjsk23___]: [2025-12-30 16:22:21][dsa]: dfsdads -> \\[2025-12-30 16:19:20][_dfjsk23___]:
+// 																			[2025-12-30 16:22:21][dsa]: dfsdads
