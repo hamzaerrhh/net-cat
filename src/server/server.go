@@ -22,6 +22,7 @@ func Server(port string, rooms map[string]*types.ChatRoom) {
 			fmt.Println("Error", err.Error())
 			os.Exit(1)
 		}
+		
 		go client.HandleClient(conn, rooms)
 	}
 }

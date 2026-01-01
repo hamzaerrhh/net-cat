@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"net"
 	"strings"
-	"unicode"
 
 	types "net-cat/src/type"
 )
@@ -17,7 +16,6 @@ func HandleClient(room *types.ChatRoom, conn net.Conn) string {
 	return name
 }
 
-// RequestClientName prompts the user and validates the name.
 func RequestClientName(conn net.Conn, room *types.ChatRoom) string {
 	conn.Write([]byte("[ENTER YOUR NAME]: "))
 	reader := bufio.NewReader(conn)
@@ -40,14 +38,12 @@ func RequestClientName(conn net.Conn, room *types.ChatRoom) string {
 	}
 }
 
-// StoreClient safely adds a client to the chatroom.
 func StoreClient(room *types.ChatRoom, name string, conn net.Conn) {
 	room.Mu.Lock()
 	room.Clients[name] = conn
 	room.Mu.Unlock()
 }
 
-// DeleteClient removes a client from the chatroom and notifies others.
 func DeleteClient(room *types.ChatRoom, name string) {
 	room.Mu.Lock()
 	if c, ok := room.Clients[name]; ok {
@@ -64,13 +60,15 @@ func DeleteClient(room *types.ChatRoom, name string) {
 	// helper.BroadcastMsg(msg, room, name, nil, true)
 }
 
-// Helpers
 func isValidName(name string) bool {
 	if name == "" {
 		return false
 	}
+	if len(name) > 15 {
+		return false
+	}
 	for _, r := range name {
-		if !(unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_') {
+		if !isValidChar(r) {
 			return false
 		}
 	}
@@ -88,4 +86,11 @@ func isRepeatedName(room *types.ChatRoom, name string) bool {
 		}
 	}
 	return false
+}
+
+func isValidChar(r rune) bool {
+	return (r >= 'a' && r <= 'z') ||
+		(r >= 'A' && r <= 'Z') ||
+		(r >= '0' && r <= '9') ||
+		r == '_'
 }

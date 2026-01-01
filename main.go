@@ -11,7 +11,6 @@ import (
 
 func main() {
 	port := ""
-	fmt.Println("hi")
 	switch len(os.Args) {
 	case 1:
 		// Default port if none is given

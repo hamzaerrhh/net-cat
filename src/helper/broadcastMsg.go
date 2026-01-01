@@ -22,25 +22,38 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 		Content: fmt.Sprintf("%s has joined our chat.", name),
 	}
 
-	formatted := fmt.Sprintf("[%s][System]: %s\n",
+	formatted := fmt.Sprintf("\n[%s][System]: %s",
 		msg.Time.Format("2006-01-02 15:04:05"),
-		msg.Content)
+		msg.Content,
+	)
 
-	for _, c := range room.Clients {
-		c.Write([]byte(formatted))
+	for key, c := range room.Clients {
+
+		newFormate := fmt.Sprintf("\n[%s][%s]:",
+			msg.Time.Format("2006-01-02 15:04:05"),
+			key,
+		)
+
+		if conn != c {
+			c.Write([]byte(formatted))
+			c.Write([]byte(newFormate))
+
+		}
+
 	}
 
 	conn.Write([]byte(fmt.Sprintf("[%s][System]: Welcome, %s!\n",
 		time.Now().Format("2006-01-02 15:04:05"), name)))
 
-	// write the history
-	for _, messag := range room.History {
-		conn.Write([]byte(fmt.Sprintf("[%s][System]: Welcome, %s!\n",
-			time.Now().Format("2006-01-02 15:04:05"), messag)))
-	}
+	// for _, messag := range room.History {
+	// 	formatMessage := fmt.Sprintf("\n[%s][System]: %s",
+	// 		messag.Time.Format("2006-01-02 15:04:05"),
+	// 		messag.Content,
+	// 	)
+	// 	conn.Write([]byte(formatMessage))
+	// }
 }
 
-// MsgBroadcast reads a message from one client and broadcasts it to all others.
 func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 	reader := bufio.NewReader(conn)
 
@@ -89,14 +102,13 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 	}
 
 	for clientName, c := range room.Clients {
-		// Skip echo to sender unless system message
+
 		if !info && clientName == senderName {
 			continue
 		}
 
-		c.Write([]byte(formatted))
+		c.Write([]byte("\n" + formatted))
 
-		// Always reprint a prompt for every client
 		prompt := fmt.Sprintf("[%s][%s]: ",
 			time.Now().Format("2006-01-02 15:04:05"), clientName)
 		c.Write([]byte(prompt))
@@ -104,8 +116,3 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 
 	fmt.Print(formatted)
 }
-
-//todo signql sigint /exit
-// welocom message promet (existing user)
-//[2025-12-30 16:19:20][_dfjsk23___]: [2025-12-30 16:22:21][dsa]: dfsdads -> \\[2025-12-30 16:19:20][_dfjsk23___]:
-// 																			[2025-12-30 16:22:21][dsa]: dfsdads
