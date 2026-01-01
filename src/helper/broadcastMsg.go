@@ -2,6 +2,7 @@ package helper
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"net"
 	"strings"
@@ -54,7 +55,7 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 	// }
 }
 
-func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
+func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) error {
 	reader := bufio.NewReader(conn)
 
 	conn.Write([]byte(fmt.Sprintf("[%s][%s]: ",
@@ -62,13 +63,20 @@ func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 
 	message, err := reader.ReadString('\n')
 	if err != nil {
-		// LeaveBroadcast(name, room)
-		return
+		return err
 	}
 
 	message = strings.TrimSpace(message)
+	if message == "exit" {
+		return errors.New("user exit")
+	}
 	if message == "" {
-		return
+		return nil
+	}
+
+	// user typed exit
+	if strings.EqualFold(message, "exit") {
+		return errors.New("user exit")
 	}
 
 	msg := types.Message{
@@ -78,6 +86,7 @@ func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 	}
 
 	BroadcastMsg(msg, room, name, conn, false)
+	return nil
 }
 
 func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, senderConn net.Conn, info bool) {
@@ -115,4 +124,17 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 	}
 
 	fmt.Print(formatted)
+}
+
+func LeaveBroadcast(name string, room *types.ChatRoom) {
+	room.Mu.Lock()
+	delete(room.Clients, name)
+	room.Mu.Unlock()
+
+	msg := types.Message{
+		Time:    time.Now(),
+		Content: name + " has left the chat",
+	}
+
+	BroadcastMsg(msg, room, name, nil, true)
 }

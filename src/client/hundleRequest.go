@@ -13,21 +13,20 @@ func HandleClient(conn net.Conn, rooms map[string]*types.ChatRoom) {
 
 	room := CreateRoomChat(conn, rooms)
 
-
 	conn.Write([]byte(types.WELCOME_MSG))
-
 
 	if room == nil {
 		return
 	}
-	
+
 	name := controller.HandleClient(room, conn)
 
-	
 	helper.JoinBroadcast(name, conn, room)
 
-
 	for {
-		helper.MsgBroadcast(name, conn, room)
+		if err := helper.MsgBroadcast(name, conn, room); err != nil {
+			helper.LeaveBroadcast(name, room)
+			return
+		}
 	}
 }
