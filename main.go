@@ -14,7 +14,7 @@ func main() {
 	switch len(os.Args) {
 	case 1:
 		// Default port if none is given
-		port = ":9898"
+		port = ":8989"
 	case 2:
 		arguments := os.Args[1]
 
@@ -23,6 +23,7 @@ func main() {
 			os.Exit(1)
 		}
 		port = ":" + arguments
+
 	default:
 		fmt.Println("❌ Too many arguments. Usage: ./program [port]")
 		os.Exit(1)

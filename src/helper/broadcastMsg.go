@@ -11,23 +11,17 @@ import (
 	types "net-cat/src/type"
 )
 
-// JoinBroadcast announces when a user joins the chatroom
 func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 	room.Mu.Lock()
 	defer room.Mu.Unlock()
 
-	// Create the system join message
 	msg := types.Message{
 		Time:    time.Now(),
 		Sender:  "System",
 		Content: fmt.Sprintf("%s has joined our chat.", name),
 	}
 
-	formatted := fmt.Sprintf("\n[%s][System]: %s",
-		msg.Time.Format("2006-01-02 15:04:05"),
-		msg.Content,
-	)
-
+	fmt.Fprint(conn, "gbn")
 	for key, c := range room.Clients {
 
 		newFormate := fmt.Sprintf("\n[%s][%s]:",
@@ -36,15 +30,12 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 		)
 
 		if conn != c {
-			c.Write([]byte(formatted))
+			c.Write([]byte("\n" + msg.Content))
 			c.Write([]byte(newFormate))
 
 		}
 
 	}
-
-	conn.Write([]byte(fmt.Sprintf("[%s][System]: Welcome, %s!\n",
-		time.Now().Format("2006-01-02 15:04:05"), name)))
 
 	for _, messag := range room.History {
 		formatMessage := fmt.Sprintf("\n[%s][%s]: %s\n",
@@ -63,6 +54,8 @@ func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) error {
 		time.Now().Format("2006-01-02 15:04:05"), name)))
 
 	message, err := reader.ReadString('\n')
+	message = GetPrintableMessage(message)
+	fmt.Println("the message is ", message)
 	if err != nil {
 		return err
 	}
@@ -97,7 +90,7 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 	if msg.Time.IsZero() {
 		msg.Time = time.Now()
 	}
-
+	// todo fix non printable messages
 	room.History = append(room.History, msg)
 
 	var formatted string
@@ -129,6 +122,7 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 
 func LeaveBroadcast(name string, room *types.ChatRoom) {
 	room.Mu.Lock()
+
 	delete(room.Clients, name)
 	room.Mu.Unlock()
 
@@ -137,5 +131,7 @@ func LeaveBroadcast(name string, room *types.ChatRoom) {
 		Content: name + " has left the chat...",
 	}
 
-	BroadcastMsg(msg, room, name, nil, true)
+	for _, c := range room.Clients {
+		c.Write([]byte("\n" + msg.Content))
+	}
 }

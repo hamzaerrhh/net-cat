@@ -11,6 +11,7 @@ import (
 // HandleClient manages a single client connection.
 func HandleClient(room *types.ChatRoom, conn net.Conn) string {
 	name := RequestClientName(conn, room)
+
 	StoreClient(room, name, conn)
 
 	return name
@@ -25,7 +26,8 @@ func RequestClientName(conn net.Conn, room *types.ChatRoom) string {
 		name = strings.TrimSpace(name)
 
 		if !isValidName(name) {
-			conn.Write([]byte("Invalid name. Use only letters, digits, or _\n[ENTER YOUR NAME]: "))
+			conn.Write([]byte("Invalid name. Use only letters, digits, or _\n should be lesss than 15 caracter\n[ENTER YOUR NAME]: "))
+
 			continue
 		}
 
