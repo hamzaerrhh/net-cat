@@ -46,13 +46,14 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 	conn.Write([]byte(fmt.Sprintf("[%s][System]: Welcome, %s!\n",
 		time.Now().Format("2006-01-02 15:04:05"), name)))
 
-	// for _, messag := range room.History {
-	// 	formatMessage := fmt.Sprintf("\n[%s][System]: %s",
-	// 		messag.Time.Format("2006-01-02 15:04:05"),
-	// 		messag.Content,
-	// 	)
-	// 	conn.Write([]byte(formatMessage))
-	// }
+	for _, messag := range room.History {
+		formatMessage := fmt.Sprintf("\n[%s][%s]: %s\n",
+			messag.Time.Format("2006-01-02 15:04:05"),
+			messag.Sender,
+			messag.Content,
+		)
+		conn.Write([]byte(formatMessage))
+	}
 }
 
 func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) error {
@@ -133,7 +134,7 @@ func LeaveBroadcast(name string, room *types.ChatRoom) {
 
 	msg := types.Message{
 		Time:    time.Now(),
-		Content: name + " has left the chat",
+		Content: name + " has left the chat...",
 	}
 
 	BroadcastMsg(msg, room, name, nil, true)
