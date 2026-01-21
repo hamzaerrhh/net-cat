@@ -28,7 +28,7 @@ func main() {
 		fmt.Println("❌ Too many arguments. Usage: ./program [port]")
 		os.Exit(1)
 	}
-	fmt.Println("Listen tp", "localhost"+port)
+	fmt.Println("Listen to", "localhost"+port)
 	rooms := make(map[string]*types.ChatRoom)
 
 	server.Server(port, rooms)

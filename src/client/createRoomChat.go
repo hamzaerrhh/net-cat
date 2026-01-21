@@ -24,7 +24,7 @@ func CreateRoomChat(conn net.Conn, rooms map[string]*types.ChatRoom) *types.Chat
 		current := len(room.Clients)
 		max := room.MaxClient
 		room.Mu.RUnlock()
-		
+
 		if current >= max {
 			conn.Write([]byte(fmt.Sprintf("[System]: The chatroom on port %s is full.\n", port)))
 			conn.Close()
