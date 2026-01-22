@@ -43,7 +43,7 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 			messag.Sender,
 			messag.Content,
 		)
-		conn.Write([]byte(formatMessage + "55555"))
+		conn.Write([]byte(formatMessage))
 		conn.Write([]byte("\n"))
 
 	}
