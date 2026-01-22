@@ -11,7 +11,7 @@ import (
 func main() {
 	port := helper.Parsing()
 
-	fmt.Println("Listen to", "localhost"+port)
+	fmt.Println("Listening on the port " + port)
 	rooms := make(map[string]*types.ChatRoom)
 
 	server.Server(port, rooms)

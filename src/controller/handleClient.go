@@ -12,6 +12,11 @@ import (
 func HandleClient(room *types.ChatRoom, conn net.Conn) string {
 	name := RequestClientName(conn, room)
 
+	if len(room.Clients) >= room.MaxClient {
+		conn.Write([]byte("imposible to join the The chatroom on port is full."))
+		conn.Close()
+	}
+
 	StoreClient(room, name, conn)
 
 	return name

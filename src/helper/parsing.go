@@ -15,17 +15,17 @@ func Parsing() string {
 		arguments := os.Args[1]
 
 		if !IsValidPortName(arguments) {
-			fmt.Println("Invalid port number. Must be between 1024 and 65535.")
-			os.Exit(1)
+			fmt.Println("[USAGE]: ./TCPChat $port")
+			os.Exit(0)
 		}
 		port = ":" + arguments
 
 	default:
-		fmt.Println("Too many arguments. Usage: ./program [port]")
-		os.Exit(1)
+		fmt.Println("[USAGE]: ./TCPChat $port")
+		os.Exit(0)
 	}
 
-	return  port
+	return port
 }
 
 // IsValidPortName checks if the given string is a valid TCP port number.
