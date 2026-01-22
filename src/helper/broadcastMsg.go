@@ -21,7 +21,6 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 		Content: fmt.Sprintf("%s has joined our chat.", name),
 	}
 
-	fmt.Fprint(conn, "gbn")
 	for key, c := range room.Clients {
 
 		newFormate := fmt.Sprintf("\n[%s][%s]:",
@@ -38,7 +37,7 @@ func JoinBroadcast(name string, conn net.Conn, room *types.ChatRoom) {
 	}
 
 	for _, messag := range room.History {
-		formatMessage := fmt.Sprintf("\n[%s][%s]: %s\n",
+		formatMessage := fmt.Sprintf("[%s][%s]: %s\n",
 			messag.Time.Format("2006-01-02 15:04:05"),
 			messag.Sender,
 			messag.Content,
@@ -55,7 +54,6 @@ func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) error {
 
 	message, err := reader.ReadString('\n')
 	message = GetPrintableMessage(message)
-	fmt.Println("the message is ", message)
 	if err != nil {
 		return err
 	}
@@ -117,7 +115,6 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 		c.Write([]byte(prompt))
 	}
 
-	fmt.Print(formatted)
 }
 
 func LeaveBroadcast(name string, room *types.ChatRoom) {
@@ -131,7 +128,14 @@ func LeaveBroadcast(name string, room *types.ChatRoom) {
 		Content: name + " has left the chat...",
 	}
 
-	for _, c := range room.Clients {
-		c.Write([]byte("\n" + msg.Content))
+	for clientName, c := range room.Clients {
+
+		formatMessage := fmt.Sprintf("[%s][%s]:",
+			msg.Time.Format("2006-01-02 15:04:05"),
+			clientName,
+		)
+
+		c.Write([]byte("\n" + msg.Content + "\n"))
+		c.Write([]byte(formatMessage))
 	}
 }
