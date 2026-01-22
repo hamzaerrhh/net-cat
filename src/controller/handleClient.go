@@ -53,13 +53,6 @@ func DeleteClient(room *types.ChatRoom, name string) {
 		delete(room.Clients, name)
 	}
 	room.Mu.Unlock()
-
-	// msg := types.Message{
-	// 	Time:    time.Now(),
-	// 	Sender:  "System",
-	// 	Content: fmt.Sprintf("%s has left our chat.", name),
-	// }
-	// helper.BroadcastMsg(msg, room, name, nil, true)
 }
 
 func isValidName(name string) bool {

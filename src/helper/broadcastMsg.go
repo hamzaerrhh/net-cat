@@ -62,16 +62,11 @@ func MsgBroadcast(name string, conn net.Conn, room *types.ChatRoom) error {
 	}
 
 	message = strings.TrimSpace(message)
-	if message == "exit" {
+	if message == "/exit" {
 		return errors.New("user exit")
 	}
 	if message == "" {
 		return nil
-	}
-
-	// user typed exit
-	if strings.EqualFold(message, "exit") {
-		return errors.New("user exit")
 	}
 
 	msg := types.Message{
@@ -95,15 +90,10 @@ func BroadcastMsg(msg types.Message, room *types.ChatRoom, senderName string, se
 	room.History = append(room.History, msg)
 
 	var formatted string
-	if info {
-		formatted = fmt.Sprintf("[%s][System]: %s\n",
-			msg.Time.Format("2006-01-02 15:04:05"),
-			msg.Content)
-	} else {
-		formatted = fmt.Sprintf("[%s][%s]: %s\n",
-			msg.Time.Format("2006-01-02 15:04:05"),
-			msg.Sender, msg.Content)
-	}
+
+	formatted = fmt.Sprintf("[%s][%s]: %s\n",
+		msg.Time.Format("2006-01-02 15:04:05"),
+		msg.Sender, msg.Content)
 
 	for clientName, c := range room.Clients {
 
@@ -123,6 +113,7 @@ func LeaveBroadcast(name string, room *types.ChatRoom) {
 	room.Mu.Lock()
 
 	delete(room.Clients, name)
+
 	room.Mu.Unlock()
 
 	msg := types.Message{
@@ -132,11 +123,12 @@ func LeaveBroadcast(name string, room *types.ChatRoom) {
 
 	for clientName, c := range room.Clients {
 
-		prompt := fmt.Sprintf("[%s][%s]: ",
-			time.Now().Format("2006-01-02 15:04:05"), clientName)
+		formatMessage := fmt.Sprintf("[%s][%s]:",
+			msg.Time.Format("2006-01-02 15:04:05"),
+			clientName,
+		)
 
 		c.Write([]byte("\n" + msg.Content + "\n"))
-		c.Write([]byte(prompt))
-
+		c.Write([]byte(formatMessage))
 	}
 }

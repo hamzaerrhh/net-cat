@@ -1,1 +1,0 @@
-the room is still created when all client exit 
