@@ -106,7 +106,7 @@ Lee has left our chat...
 
 ## 🌐 OSI Model
 
-![OSI Model](./assets/osi-modal.webp)
+![OSI Model](./assets/osi.png)
 
 ---
 
